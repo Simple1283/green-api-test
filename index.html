@@ -3,70 +3,161 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Green API Test</title>
+<title>GREEN API Test</title>
 
 <style>
 body{
-  font-family: Arial, sans-serif;
-  max-width:900px;
-  margin:40px auto;
-  padding:20px;
+    font-family: Arial,sans-serif;
+    max-width:900px;
+    margin:30px auto;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
 }
 
 input, textarea{
-  width:100%;
-  padding:10px;
-  margin:5px 0;
-  box-sizing:border-box;
+    width:100%;
+    padding:10px;
+    margin:5px 0 15px;
+    box-sizing:border-box;
+}
+
+textarea{
+    height:100px;
+}
+
+.buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
 }
 
 button{
-  padding:10px;
-  margin:5px;
+    padding:10px 15px;
+    cursor:pointer;
 }
 
 #result{
-  margin-top:20px;
-  background:#f4f4f4;
-  padding:15px;
-  white-space:pre-wrap;
+    margin-top:20px;
+    background:#f4f4f4;
+    padding:15px;
+    border-radius:5px;
+    white-space:pre-wrap;
+    overflow:auto;
 }
 </style>
 </head>
 <body>
 
-<h2>GREEN API</h2>
+<h1>GREEN API</h1>
 
 <input id="idInstance" placeholder="idInstance">
 <input id="apiToken" placeholder="apiTokenInstance">
 
 <input id="phone" placeholder="374XXXXXXXX">
 
-<textarea id="message" placeholder="Сообщение"></textarea>
+<textarea id="message" placeholder="Введите сообщение"></textarea>
 
-<button onclick="getState()">getStateInstance</button>
+<input id="fileUrl" placeholder="https://example.com/file.jpg">
 
-<div id="result"></div>
+<div class="buttons">
+    <button onclick="getSettings()">getSettings</button>
+    <button onclick="getState()">getStateInstance</button>
+    <button onclick="sendMessage()">sendMessage</button>
+    <button onclick="sendFile()">sendFileByUrl</button>
+</div>
+
+<div id="result">Результат появится здесь...</div>
 
 <script>
 
 function show(data){
- document.getElementById("result").textContent =
- JSON.stringify(data,null,2);
+    document.getElementById("result").textContent =
+        JSON.stringify(data, null, 2);
+}
+
+function getCredentials(){
+    return {
+        id: document.getElementById("idInstance").value.trim(),
+        token: document.getElementById("apiToken").value.trim()
+    };
+}
+
+async function getSettings(){
+    const {id, token} = getCredentials();
+
+    const response = await fetch(
+        `https://api.green-api.com/waInstance${id}/getSettings/${token}`
+    );
+
+    show(await response.json());
 }
 
 async function getState(){
+    const {id, token} = getCredentials();
 
- const id=document.getElementById("idInstance").value;
- const token=document.getElementById("apiToken").value;
+    const response = await fetch(
+        `https://api.green-api.com/waInstance${id}/getStateInstance/${token}`
+    );
 
- const response = await fetch(
- `https://api.green-api.com/waInstance${id}/getStateInstance/${token}`
- );
+    show(await response.json());
+}
 
- const data = await response.json();
+async function sendMessage(){
 
- show(data);
+    const {id, token} = getCredentials();
+
+    const phone =
+        document.getElementById("phone").value.trim();
+
+    const message =
+        document.getElementById("message").value;
+
+    const response = await fetch(
+        `https://api.green-api.com/waInstance${id}/sendMessage/${token}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                chatId: phone + "@c.us",
+                message: message
+            })
+        }
+    );
+
+    show(await response.json());
+}
+
+async function sendFile(){
+
+    const {id, token} = getCredentials();
+
+    const phone =
+        document.getElementById("phone").value.trim();
+
+    const fileUrl =
+        document.getElementById("fileUrl").value.trim();
+
+    const response = await fetch(
+        `https://api.green-api.com/waInstance${id}/sendFileByUrl/${token}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                chatId: phone + "@c.us",
+                urlFile: fileUrl,
+                fileName: "file"
+            })
+        }
+    );
+
+    show(await response.json());
 }
 
 </script>
